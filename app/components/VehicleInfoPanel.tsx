@@ -160,7 +160,7 @@ export default function VehicleInfoPanel({
           <InfoRow label="Vehicle ID" value={vehicle.unitId} mono />
           <InfoRow
             label="Connection"
-            value={isOnline ? "Online (4G stream active)" : "Offline (>45s timeout)"}
+            value={isOnline ? "Online (4G stream active)" : "Offline (>75s timeout)"}
             tone={isOnline ? "success" : "muted"}
           />
           <InfoRow

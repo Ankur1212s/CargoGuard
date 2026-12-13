@@ -97,6 +97,7 @@ export default function CargoGuardFleetWorkspace() {
   const [isAudioMuted, setIsAudioMuted] = useState(true);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const readingsRef = useRef<TelemetryReading[]>([]);
 
   const playAlertTone = useCallback(() => {
     if (isAudioMuted || typeof window === "undefined") return;
@@ -128,11 +129,30 @@ export default function CargoGuardFleetWorkspace() {
         throw new Error(`HTTP ${res.status} while polling /api/readings`);
       }
       const data = await res.json();
-      setIsOnline(Boolean(data.is_online));
       const rows: TelemetryReading[] = Array.isArray(data.readings)
         ? data.readings
         : [];
-      setReadings(rows);
+      const prev = readingsRef.current;
+
+      let nextRows = prev;
+      if (rows.length > 0) {
+        // Merge across warm serverless instances by reading id so route history & latest state stay continuous
+        const byId = new Map<string, TelemetryReading>();
+        for (const r of prev) byId.set(r.id, r);
+        for (const r of rows) byId.set(r.id, r);
+        nextRows = Array.from(byId.values())
+          .sort((a, b) => Date.parse(a.timestamp || "") - Date.parse(b.timestamp || ""))
+          .slice(-200);
+        readingsRef.current = nextRows;
+        setReadings(nextRows);
+      }
+
+      const newest = nextRows.length > 0 ? nextRows[nextRows.length - 1] : null;
+      const newestAgeSec = newest?.timestamp
+        ? Math.max(0, (Date.now() - Date.parse(newest.timestamp)) / 1000)
+        : Number.POSITIVE_INFINITY;
+      setIsOnline(Boolean(data.is_online) || (nextRows.length > 0 && newestAgeSec <= 75));
+
       setErrorMessage(null);
       setLastSyncLabel(
         new Date().toLocaleTimeString("en-IN", {
@@ -142,7 +162,7 @@ export default function CargoGuardFleetWorkspace() {
           hour12: false,
         })
       );
-      if (data.latest?.alert || data.latest?.motion) {
+      if (data.latest?.alert || data.latest?.motion || data.latest?.door_open === true) {
         playAlertTone();
       }
     } catch (err: any) {

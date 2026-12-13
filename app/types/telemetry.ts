@@ -92,7 +92,7 @@ export function classifyPositionMode(reading: TelemetryReading | null): Position
     return "UNAVAILABLE";
   }
 
-  if (ageSec > 45) return "STALE";
+  if (ageSec > 75) return "STALE";
 
   if (src === "GPS") return "GPS";
   if (src === "4G-LBS" || src === "CELLULAR" || src === "CELLULAR-LBS" || src === "CELL_TOWER") {
@@ -154,7 +154,7 @@ export function groupReadingsByVehicle(readings: TelemetryReading[]): VehicleSum
     );
     const latest = sorted[sorted.length - 1];
     const ageSeconds = getReadingAgeSeconds(latest.timestamp);
-    const isOnline = ageSeconds <= 45;
+    const isOnline = ageSeconds <= 75;
     const isBreached = Boolean(latest.alert || latest.motion || latest.door_open === true);
     const alertCount = sorted.filter(
       (item) => item.alert || item.motion || item.door_open === true

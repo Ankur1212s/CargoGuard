@@ -1,6 +1,9 @@
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+import fs from "fs";
+import os from "os";
+import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { getAlertSettings } from "../../lib/settings";
 
@@ -24,15 +27,47 @@ export interface TelemetryReading {
   loc_source?: string;
 }
 
+const TELEMETRY_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "cargoguard-data")
+  : path.join(process.cwd(), ".data");
+const TELEMETRY_FILE = path.join(TELEMETRY_DIR, "telemetry.json");
+const ONLINE_WINDOW_SECONDS = 75;
+
 declare global {
   var __telemetry_store: TelemetryReading[] | undefined;
 }
 
-if (!globalThis.__telemetry_store) {
+function hydrateStore(): TelemetryReading[] {
+  if (globalThis.__telemetry_store && globalThis.__telemetry_store.length > 0) {
+    return globalThis.__telemetry_store;
+  }
+  try {
+    if (fs.existsSync(TELEMETRY_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(TELEMETRY_FILE, "utf8"));
+      if (Array.isArray(parsed)) {
+        globalThis.__telemetry_store = parsed.slice(-500);
+        return globalThis.__telemetry_store;
+      }
+    }
+  } catch {
+    // Fallback to empty store
+  }
   globalThis.__telemetry_store = [];
+  return globalThis.__telemetry_store;
 }
 
-const store = globalThis.__telemetry_store;
+function persistStore(items: TelemetryReading[]) {
+  try {
+    if (!fs.existsSync(TELEMETRY_DIR)) {
+      fs.mkdirSync(TELEMETRY_DIR, { recursive: true });
+    }
+    fs.writeFileSync(TELEMETRY_FILE, JSON.stringify(items.slice(-500)), "utf8");
+  } catch {
+    // Ignore read-only filesystem errors
+  }
+}
+
+const store = hydrateStore();
 
 function parseOptionalNumber(value: unknown): number | null {
   if (value === undefined || value === null || value === "") return null;
@@ -92,7 +127,11 @@ export async function POST(req: NextRequest) {
       speed_kmh: parseOptionalNumber(data.speed_kmh),
       heading_deg: parseOptionalNumber(data.heading_deg),
       door_open:
-        typeof data.door_open === "boolean" ? data.door_open : null,
+        data.door_open === true || data.door_open === "true" || data.door_open === 1 || data.door_open === "1"
+          ? true
+          : data.door_open === false || data.door_open === "false" || data.door_open === 0 || data.door_open === "0"
+          ? false
+          : null,
       loc_source: locSource,
     };
 
@@ -100,6 +139,7 @@ export async function POST(req: NextRequest) {
     if (store.length > 500) {
       store.shift();
     }
+    persistStore(store);
 
     const settings = getAlertSettings();
 
@@ -117,26 +157,35 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET(req: NextRequest) {
-  const hasRealData = store.length > 0;
-  const latest = hasRealData ? store[store.length - 1] : null;
+export async function GET() {
+  const currentStore = store.length > 0 ? store : hydrateStore();
+  const hasRealData = currentStore.length > 0;
+  const latest = hasRealData ? currentStore[currentStore.length - 1] : null;
 
   let isOnline = false;
   if (hasRealData && latest && latest.timestamp) {
     const diffSeconds = (Date.now() - new Date(latest.timestamp).getTime()) / 1000;
-    isOnline = diffSeconds < 45;
+    isOnline = diffSeconds < ONLINE_WINDOW_SECONDS;
   }
 
-  return NextResponse.json({
-    is_online: isOnline,
-    has_live_data: hasRealData,
-    total_count: store.length,
-    latest,
-    readings: store.slice(-200),
-  });
+  return NextResponse.json(
+    {
+      is_online: isOnline,
+      has_live_data: hasRealData,
+      total_count: currentStore.length,
+      latest,
+      readings: currentStore.slice(-200),
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      },
+    }
+  );
 }
 
 export async function DELETE() {
   store.length = 0;
+  persistStore([]);
   return NextResponse.json({ status: "cleared" });
 }
