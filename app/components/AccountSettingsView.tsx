@@ -109,7 +109,7 @@ export default function AccountSettingsView({
       setUpdatedAt(data.updatedAt);
       setUpdatedBy(data.updatedBy);
       setSaveSuccess(
-        `Saved ${data.alertPhone}. Your ESP32 will sync this number on its next 4G upload.`
+        `Saved ${data.alertPhone}. Your tracker unit will sync this number automatically.`
       );
     } catch {
       setServerError("Network error while saving settings. Please retry.");
@@ -163,7 +163,7 @@ export default function AccountSettingsView({
                 <h2>SMS Intrusion & Door Alert Number</h2>
               </div>
               <p className="text-[13px] text-[#5a5852] mt-1">
-                All PIR tamper and door-open SMS alerts from CARGOGUARD-01 will be dispatched only to this number.
+                All cargo door and security SMS alerts from your fleet units will be dispatched only to this number.
               </p>
             </div>
             {savedPhone ? (
@@ -282,9 +282,7 @@ export default function AccountSettingsView({
               </div>
 
               <div className="mt-4 p-3 rounded-[8px] bg-[#fafaf7] border border-[#efeee8] text-[12px] text-[#5a5852] leading-relaxed">
-                On its next 4G telemetry upload (~9 seconds), the ESP32 reads{" "}
-                <code className="font-mono-data text-[#26251e]">alert_phone</code> from{" "}
-                <code className="font-mono-data text-[#26251e]">POST /api/readings</code> and stores it in non-volatile memory (NVS), so you do not need to edit or reflash firmware when changing numbers.
+                Your tracker unit automatically syncs this alert number over its cellular connection and stores it locally on the device—no manual device setup required.
               </div>
             </form>
           )}

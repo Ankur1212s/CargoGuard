@@ -2,14 +2,11 @@ export interface TelemetryReading {
   id: string;
   timestamp: string;
   unit_id: string;
-  dist: number | null;
   temp: number | null;
   hum: number | null;
-  gas: number | null;
   lat: number | null;
   lon: number | null;
   alert: boolean;
-  motion?: boolean;
   battery_mv?: number | null;
   signal_rssi?: number | null;
   speed_kmh?: number | null;
@@ -155,9 +152,9 @@ export function groupReadingsByVehicle(readings: TelemetryReading[]): VehicleSum
     const latest = sorted[sorted.length - 1];
     const ageSeconds = getReadingAgeSeconds(latest.timestamp);
     const isOnline = ageSeconds <= 75;
-    const isBreached = Boolean(latest.alert || latest.motion || latest.door_open === true);
+    const isBreached = Boolean(latest.alert || latest.door_open === true);
     const alertCount = sorted.filter(
-      (item) => item.alert || item.motion || item.door_open === true
+      (item) => item.alert || item.door_open === true
     ).length;
     summaries.push({
       unitId,

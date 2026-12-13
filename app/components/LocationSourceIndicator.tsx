@@ -18,13 +18,13 @@ export default function LocationSourceIndicator({
   > = {
     GPS: {
       label: "GPS",
-      detail: "NEO-6M Satellite Fix",
+      detail: "Satellite GPS Fix",
       classes: "bg-[#dcfce7] text-[#166534] border-[#bbf7d0]",
       icon: Satellite,
     },
     CELLULAR: {
       label: "4G Cellular",
-      detail: "A7670C Cell Tower Region (Lower Precision)",
+      detail: "Cellular Tower Region (Lower Precision)",
       classes: "bg-[#e0f2fe] text-[#075985] border-[#bae6fd]",
       icon: RadioTower,
     },

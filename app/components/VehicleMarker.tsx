@@ -66,7 +66,7 @@ export function createVehiclePopupNode(
   root.style.fontFamily = "var(--font-sans), system-ui, sans-serif";
   root.style.color = "#26251e";
 
-  const isBreached = Boolean(reading.alert || reading.motion);
+  const isBreached = Boolean(reading.alert || reading.door_open === true);
 
   // Header
   const header = document.createElement("div");
@@ -142,7 +142,7 @@ export function createVehiclePopupNode(
 
   const sourceLabel =
     positionMode === "GPS"
-      ? "GPS (NEO-6M)"
+      ? "GPS"
       : positionMode === "CELLULAR"
       ? "Cellular (4G-LBS)"
       : positionMode === "STALE"

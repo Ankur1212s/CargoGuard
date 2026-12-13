@@ -162,7 +162,7 @@ export default function CargoGuardFleetWorkspace() {
           hour12: false,
         })
       );
-      if (data.latest?.alert || data.latest?.motion || data.latest?.door_open === true) {
+      if (data.latest?.alert || data.latest?.door_open === true) {
         playAlertTone();
       }
     } catch (err: any) {
@@ -193,7 +193,7 @@ export default function CargoGuardFleetWorkspace() {
   );
 
   const totalAlerts = useMemo(
-    () => readings.filter((r) => r.alert || r.motion || r.door_open === true).length,
+    () => readings.filter((r) => r.alert || r.door_open === true).length,
     [readings]
   );
 
@@ -256,7 +256,6 @@ export default function CargoGuardFleetWorkspace() {
       "Timestamp",
       "Unit_ID",
       "Alert",
-      "Motion",
       "Door_Open",
       "Temp_C",
       "Humidity_Pct",
@@ -269,7 +268,6 @@ export default function CargoGuardFleetWorkspace() {
       r.timestamp,
       r.unit_id,
       r.alert ? "true" : "false",
-      r.motion ? "true" : "false",
       r.door_open === true ? "true" : r.door_open === false ? "false" : "",
       r.temp ?? "",
       r.hum ?? "",
@@ -436,13 +434,11 @@ export default function CargoGuardFleetWorkspace() {
             <div className="flex items-center gap-2 font-medium">
               <AlertTriangle className="w-4 h-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>
-                {activeBreachVehicle.latest.door_open && activeBreachVehicle.latest.motion
-                  ? "Cargo door open & motion detected on "
-                  : activeBreachVehicle.latest.door_open
+                {activeBreachVehicle.latest.door_open
                   ? "Cargo door opened on "
-                  : "Cargo tamper detected on "}
+                  : "Security alert active on "}
                 <strong className="font-semibold">{activeBreachVehicle.unitId}</strong>
-                {activeBreachVehicle.latest.door_open ? " (Door Switch GPIO 32)" : " (Alert active)"}
+                {activeBreachVehicle.latest.door_open ? " (Door Sensor)" : ""}
               </span>
             </div>
             <button

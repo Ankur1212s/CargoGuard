@@ -325,7 +325,7 @@ export default function LoginPage() {
 
       <footer className="max-w-[420px] w-full mx-auto flex items-center justify-between text-[12px] text-[#6b685e]">
         <span>CargoGuard Telemetry Workspace</span>
-        <span className="font-mono-data">POST /api/readings open for nodes</span>
+        <span>Protected Fleet Portal</span>
       </footer>
     </main>
   );

@@ -200,8 +200,8 @@ export default function VehicleSidebar({
               Waiting for device telemetry
             </div>
             <p className="text-[12px] text-[#5a5852] leading-relaxed">
-              No readings have arrived at <code className="font-mono-data">/api/readings</code> yet.
-              Once CARGOGUARD-01 transmits over 4G LTE, the unit appears here.
+              No vehicle telemetry has arrived yet.
+              Once your CargoGuard unit connects over 4G LTE, it appears here.
             </p>
           </div>
         ) : filteredVehicles.length === 0 ? (

@@ -94,12 +94,6 @@ export default function VehicleListItem({
             <Droplets className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
             {latest.hum !== null ? `${latest.hum.toFixed(0)}%` : "N/A"}
           </span>
-          {latest.motion && (
-            <span className="inline-flex items-center gap-1 text-[#991b1b] font-medium">
-              <ShieldAlert className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-              PIR
-            </span>
-          )}
           {latest.door_open === true && (
             <span className="inline-flex items-center gap-1 text-[#991b1b] font-medium">
               <ShieldAlert className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />

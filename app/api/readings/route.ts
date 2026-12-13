@@ -11,14 +11,11 @@ export interface TelemetryReading {
   id: string;
   timestamp: string;
   unit_id: string;
-  dist: number | null;
   temp: number | null;
   hum: number | null;
-  gas: number | null;
   lat: number | null;
   lon: number | null;
   alert: boolean;
-  motion?: boolean;
   battery_mv?: number | null;
   signal_rssi?: number | null;
   speed_kmh?: number | null;
@@ -103,10 +100,8 @@ export async function POST(req: NextRequest) {
           ? data.timestamp
           : new Date().toISOString(),
       unit_id: String(data.unit_id || "CARGOGUARD-01"),
-      dist: parseOptionalNumber(data.dist),
       temp: parseOptionalNumber(data.temp),
       hum: parseOptionalNumber(data.hum),
-      gas: parseOptionalNumber(data.gas),
       lat: lat !== null && lat !== 0 ? lat : null,
       lon: lon !== null && lon !== 0 ? lon : null,
       alert: Boolean(
@@ -114,12 +109,6 @@ export async function POST(req: NextRequest) {
           data.alert === "true" ||
           data.alert === 1 ||
           data.alert === "1"
-      ),
-      motion: Boolean(
-        data.motion === true ||
-          data.motion === "true" ||
-          data.motion === 1 ||
-          data.motion === "1"
       ),
       // Only record optional hardware telemetry if actually sent by the device
       battery_mv: parseOptionalNumber(data.battery_mv),

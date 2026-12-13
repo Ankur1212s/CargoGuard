@@ -63,7 +63,7 @@ export default function LocationHistoryLayer({
         radius: 4,
         color: "#ffffff",
         weight: 1.5,
-        fillColor: point.alert || point.motion ? "#dc2626" : "#5a5852",
+        fillColor: point.alert || point.door_open === true ? "#dc2626" : "#5a5852",
         fillOpacity: 0.9,
       });
 

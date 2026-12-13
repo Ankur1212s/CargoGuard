@@ -77,7 +77,7 @@ export default function FleetSummaryView({
         : "Unavailable";
 
     const breachCount = readings.filter(
-      (r) => r.alert || r.motion || r.door_open === true
+      (r) => r.alert || r.door_open === true
     ).length;
     const secureCount = Math.max(0, readings.length - breachCount);
     const gpsCount = readings.filter(
@@ -170,7 +170,7 @@ export default function FleetSummaryView({
   const filteredLog = useMemo(() => {
     const base =
       activeTab === "alerts" || auditFilter === "BREACH"
-        ? readings.filter((r) => r.alert || r.motion || r.door_open === true)
+        ? readings.filter((r) => r.alert || r.door_open === true)
         : readings;
     return [...base].reverse().slice(0, 50);
   }, [readings, activeTab, auditFilter]);
@@ -411,7 +411,7 @@ export default function FleetSummaryView({
                 {activeTab === "alerts" ? "Security & Tamper Events" : "Telemetry Audit Log"}
               </h2>
               <p className="text-[12px] text-[#6b685e]">
-                Live buffer from <code className="font-mono-data">/api/readings</code>
+                Live telemetry stream
               </p>
             </div>
 
@@ -466,7 +466,7 @@ export default function FleetSummaryView({
                 ) : (
                   filteredLog.map((r) => {
                     const mode = classifyPositionMode(r);
-                    const isIncident = Boolean(r.alert || r.motion || r.door_open === true);
+                    const isIncident = Boolean(r.alert || r.door_open === true);
                     return (
                       <tr key={r.id} className="hover:bg-[#fafaf7]">
                         <td className="py-2.5 px-4 font-mono-data text-[12px] text-[#5a5852] whitespace-nowrap">

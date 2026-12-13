@@ -425,7 +425,7 @@ export default function FleetMap({
               <div className="text-[#5a5852] mt-0.5">
                 {selectedVehicle
                   ? "No verified GPS or 4G-LBS fix received yet. Fallback coordinates are not plotted as a live vehicle."
-                  : "Waiting for unit telemetry from /api/readings."}
+                  : "Waiting for live unit telemetry."}
               </div>
             </div>
           </div>

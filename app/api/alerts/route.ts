@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   const store = globalThis.__telemetry_store || [];
-  const alerts = store.filter((r) => r.alert || r.motion || r.door_open === true);
+  const alerts = store.filter((r) => r.alert || r.door_open === true);
 
   return NextResponse.json({
     total_alerts: alerts.length,

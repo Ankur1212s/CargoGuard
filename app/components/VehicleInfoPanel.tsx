@@ -7,7 +7,6 @@ import {
   ShieldAlert,
   Thermometer,
   Droplets,
-  Wind,
   Radio,
   Satellite,
   Battery,
@@ -88,7 +87,7 @@ export default function VehicleInfoPanel({
 
   const { latest, isOnline, isBreached, positionMode } = vehicle;
   const recentAlerts = vehicle.readings
-    .filter((r) => r.alert || r.motion || r.door_open === true)
+    .filter((r) => r.alert || r.door_open === true)
     .slice(-4)
     .reverse();
 
@@ -111,12 +110,12 @@ export default function VehicleInfoPanel({
     geofenceDistance !== null ? geofenceDistance <= geofence.radiusMeters : null;
 
   const positionNotice: Record<PositionMode, string> = {
-    GPS: "Verified NEO-6M satellite fix. Measured accuracy (HDOP) unavailable from current firmware payload.",
+    GPS: "Live satellite GPS fix.",
     CELLULAR:
-      "Derived from A7670C cellular tower triangulation. Represents a regional sector (~750m), not pinpoint GPS.",
+      "Derived from cellular tower triangulation. Represents a regional sector (~750m), not pinpoint GPS.",
     STALE: `Last known position is ${formatRelativeAge(latest.timestamp)}. Live telemetry stream is offline.`,
     UNAVAILABLE:
-      "Live coordinates unavailable. RRU standby coordinates are not treated as an active vehicle position.",
+      "Live vehicle coordinates are not available yet.",
   };
 
   return (
@@ -241,7 +240,7 @@ export default function VehicleInfoPanel({
             tone={isBreached ? "danger" : "success"}
           />
           <InfoRow
-            label="Door Switch (GPIO 32)"
+            label="Cargo Door"
             value={
               latest.door_open === true
                 ? "Open"
@@ -257,13 +256,6 @@ export default function VehicleInfoPanel({
                 : "muted"
             }
           />
-          {latest.motion && (
-            <InfoRow
-              label="Motion Sensor"
-              value="Triggered"
-              tone="danger"
-            />
-          )}
 
           <div className="mt-2.5 pt-2 border-t border-[#efeee8]">
             <div className="text-[12px] font-medium text-[#26251e] mb-1.5">
@@ -271,7 +263,7 @@ export default function VehicleInfoPanel({
             </div>
             {recentAlerts.length === 0 ? (
               <div className="text-[12px] text-[#6b685e]">
-                No intrusion events in buffer.
+                No intrusion events recorded.
               </div>
             ) : (
               <ul className="space-y-1.5">
@@ -282,11 +274,7 @@ export default function VehicleInfoPanel({
                   >
                     <span className="inline-flex items-center gap-1.5 font-medium">
                       <ShieldAlert className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      {evt.door_open && evt.motion
-                        ? "Door Open & PIR"
-                        : evt.door_open
-                        ? "Door Opened"
-                        : "PIR Tamper"}
+                      {evt.door_open ? "Door Opened" : "Security Alert"}
                     </span>
                     <span className="font-mono-data text-[11px]">
                       {formatRelativeAge(evt.timestamp)}
@@ -323,19 +311,6 @@ export default function VehicleInfoPanel({
               </div>
             </div>
           </div>
-          {latest.gas !== null && latest.gas > 0 ? (
-            <div className="mt-2">
-              <InfoRow label="Air / Gas Sensor" value={`${latest.gas} PPM`} mono />
-            </div>
-          ) : (
-            <div className="mt-2 flex items-center justify-between text-[12px] text-[#6b685e]">
-              <span className="inline-flex items-center gap-1.5">
-                <Wind className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                Gas Sensor
-              </span>
-              <span>Unavailable</span>
-            </div>
-          )}
         </section>
 
         {/* E. DEVICE HEALTH */}
