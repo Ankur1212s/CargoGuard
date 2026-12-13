@@ -1,103 +1,167 @@
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-sans: "Inter";
+  --font-mono: "JetBrains Mono";
+  --bg-canvas: #f7f7f4;
+  --bg-soft: #fafaf7;
+  --surface-card: #ffffff;
+  --surface-strong: #e6e5e0;
+  --surface-active: #eef1f5;
+  --hairline: #e6e5e0;
+  --hairline-soft: #efeee8;
+  --hairline-strong: #cfcdc4;
+  --ink: #26251e;
+  --body: #5a5852;
+  --muted: #6b685e;
+  --primary: #d04200;
+  --primary-brand: #f54e00;
+  --on-primary: #ffffff;
+  --status-live-bg: #dcfce7;
+  --status-live-fg: #166534;
+  --status-warn-bg: #fef3c7;
+  --status-warn-fg: #92400e;
+  --status-danger-bg: #fee2e2;
+  --status-danger-fg: #991b1b;
+  --status-info-bg: #e0f2fe;
+  --status-info-fg: #075985;
+}
+
 @layer base {
+  html,
   body {
-    @apply bg-[#04070c] text-slate-200 antialiased font-sans selection:bg-emerald-500/30 selection:text-emerald-200;
-    background-image: 
-      radial-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px),
-      radial-gradient(rgba(14, 165, 233, 0.03) 1px, transparent 1px);
-    background-size: 24px 24px;
-    background-position: 0 0, 12px 12px;
+    background-color: var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 }
 
-/* Military HUD Corner Accents */
-.military-panel {
-  position: relative;
-  background: linear-gradient(135deg, rgba(10, 16, 26, 0.85) 0%, rgba(6, 10, 17, 0.95) 100%);
-  border: 1px solid rgba(30, 58, 95, 0.45);
+.font-mono-data {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-.military-panel::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 8px;
-  height: 8px;
-  border-top: 2px solid #10b981;
-  border-left: 2px solid #10b981;
-  pointer-events: none;
+/* Crisp hairline Leaflet customization (Samsara + Cursor DESIGN.md parity) */
+.leaflet-container {
+  background: #f2f1ec;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-.military-panel::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  right: -1px;
-  width: 8px;
-  height: 8px;
-  border-bottom: 2px solid #10b981;
-  border-right: 2px solid #10b981;
-  pointer-events: none;
+.leaflet-popup-content-wrapper {
+  background: var(--surface-card) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  padding: 0 !important;
 }
 
-.military-panel-danger::before {
-  border-color: #ef4444;
+.leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 230px;
 }
 
-.military-panel-danger::after {
-  border-color: #ef4444;
+.leaflet-popup-tip {
+  background: var(--surface-card) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  box-shadow: none !important;
 }
 
-/* Tactical HUD Glows */
-.glow-emerald {
-  box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+.leaflet-control-zoom {
+  border: 1px solid var(--hairline-strong) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: none !important;
 }
 
-.glow-danger {
-  box-shadow: 0 0 25px rgba(239, 68, 68, 0.5);
+.leaflet-control-zoom a {
+  background-color: var(--surface-card) !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--hairline) !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
 }
 
-.glow-cyan {
-  box-shadow: 0 0 15px rgba(14, 165, 233, 0.25);
+.leaflet-control-zoom a:last-child {
+  border-bottom: none !important;
 }
 
-/* Radar Sweep Animation */
-.radar-sweep {
-  background: conic-gradient(from 0deg at 50% 50%, rgba(16, 185, 129, 0) 0deg, rgba(16, 185, 129, 0.25) 60deg, rgba(16, 185, 129, 0) 61deg);
-  animation: radar-spin 4s linear infinite;
+.leaflet-control-zoom a:hover {
+  background-color: var(--bg-soft) !important;
 }
 
-@keyframes radar-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #5a5852 !important;
+  font-size: 11px !important;
 }
 
-/* Tactical Breach Strobe */
-@keyframes tactical-strobe {
-  0%, 100% { opacity: 1; border-color: rgba(239, 68, 68, 0.9); }
-  50% { opacity: 0.4; border-color: rgba(239, 68, 68, 0.3); }
+.leaflet-control-attribution a {
+  color: #26251e !important;
+  text-decoration: underline;
 }
 
-.breach-strobe {
-  animation: tactical-strobe 0.8s ease-in-out infinite;
-}
-
-/* Custom Tactical Scrollbar */
-::-webkit-scrollbar {
+.cg-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-::-webkit-scrollbar-track {
-  background: #04070c;
+
+.cg-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
 }
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #10b981;
+
+.cg-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+  border-radius: 9999px;
 }

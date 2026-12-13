@@ -6,19 +6,35 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
-        tactical: {
-          950: '#06090e',
-          900: '#0c121d',
-          850: '#111a29',
-          800: '#182538',
-          700: '#23364f',
-          accent: '#10b981',
-          danger: '#ef4444',
-          warning: '#f59e0b',
-        }
-      }
+        canvas: {
+          DEFAULT: "#f7f7f4",
+          soft: "#fafaf7",
+        },
+        surface: {
+          card: "#ffffff",
+          strong: "#e6e5e0",
+        },
+        hairline: {
+          DEFAULT: "#e6e5e0",
+          soft: "#efeee8",
+          strong: "#cfcdc4",
+        },
+        ink: {
+          DEFAULT: "#26251e",
+          body: "#5a5852",
+          muted: "#6b685e",
+        },
+        brand: {
+          orange: "#f54e00",
+          cta: "#d04200",
+        },
+      },
     },
   },
   plugins: [],
-}
+};

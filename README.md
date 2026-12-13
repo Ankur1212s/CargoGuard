@@ -33,7 +33,7 @@ flowchart TD
 
     subgraph Network["Cellular & Cloud Infrastructure"]
         Modem -->|"4G LTE Cat-1 (Airtel Band 3/40)\nTLS 1.2 + SNI HTTPS POST"| VercelCloud["Vercel Edge Cloud\n(Next.js 14 App Router)"]
-        Modem -->|"GSM Network (AT+CMGS)"| SMSGateway["Target Commander Mobile\n(+91 74918 84517)"]
+        Modem -->|"GSM Network (AT+CMGS)"| SMSGateway["Target Commander Mobile\n(Configured in Account Settings)"]
     end
 
     subgraph WebC2["CargoGuard Tactical Operations Dashboard"]

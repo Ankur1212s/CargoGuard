@@ -2,21 +2,25 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 import { NextRequest, NextResponse } from "next/server";
+import { getAlertSettings } from "../../lib/settings";
 
 export interface TelemetryReading {
   id: string;
   timestamp: string;
   unit_id: string;
-  dist: number;
-  temp: number;
-  hum: number;
-  gas: number;
-  lat: number;
-  lon: number;
+  dist: number | null;
+  temp: number | null;
+  hum: number | null;
+  gas: number | null;
+  lat: number | null;
+  lon: number | null;
   alert: boolean;
   motion?: boolean;
-  battery_mv?: number;
-  signal_rssi?: number;
+  battery_mv?: number | null;
+  signal_rssi?: number | null;
+  speed_kmh?: number | null;
+  heading_deg?: number | null;
+  door_open?: boolean | null;
   loc_source?: string;
 }
 
@@ -30,84 +34,80 @@ if (!globalThis.__telemetry_store) {
 
 const store = globalThis.__telemetry_store;
 
+function parseOptionalNumber(value: unknown): number | null {
+  if (value === undefined || value === null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const data = await req.json();
 
-    let lat = parseFloat(data.lat ?? 0);
-    let lon = parseFloat(data.lon ?? 0);
-    let locSource = (lat !== 0 && lon !== 0) ? "GPS" : "RRU-LAVAD-DEFAULT";
+    const lat = parseOptionalNumber(data.lat);
+    const lon = parseOptionalNumber(data.lon);
+    const rawSource = typeof data.source === "string"
+      ? data.source.trim().toUpperCase()
+      : typeof data.loc_source === "string"
+      ? data.loc_source.trim().toUpperCase()
+      : "";
 
-    /*
-    // --- PREVIOUS VERCEL IP / CARRIER GEOLOCATION CODE (KEPT AS COMMENT AS REQUESTED) ---
-    // Indoor Cellular Carrier Geolocation Fallback using Vercel headers and IP lookup
-    if (lat === 0 && lon === 0) {
-      const vLat = req.headers.get("x-vercel-ip-latitude");
-      const vLon = req.headers.get("x-vercel-ip-longitude");
-      if (vLat && vLon && parseFloat(vLat) !== 0 && parseFloat(vLon) !== 0) {
-        lat = parseFloat(vLat);
-        lon = parseFloat(vLon);
-        locSource = "CELLULAR-LBS";
+    let locSource = rawSource || "UNAVAILABLE";
+    if (!rawSource) {
+      if (lat !== null && lon !== null && (lat !== 0 || lon !== 0)) {
+        locSource = "GPS";
       } else {
-        const forwarded = req.headers.get("x-forwarded-for");
-        const clientIp = forwarded ? forwarded.split(",")[0].trim() : null;
-        if (clientIp && !clientIp.startsWith("127.") && !clientIp.startsWith("192.168.")) {
-          try {
-            const geoRes = await fetch(`http://ip-api.com/json/${clientIp}?fields=status,lat,lon,city`, {
-              signal: AbortSignal.timeout(1500),
-            });
-            if (geoRes.ok) {
-              const geoData = await geoRes.json();
-              if (geoData.status === "success" && geoData.lat && geoData.lon) {
-                lat = geoData.lat;
-                lon = geoData.lon;
-                locSource = "CELLULAR-LBS";
-              }
-            }
-          } catch (e) {
-            // Silently ignore geo lookup error
-          }
-        }
+        locSource = "UNAVAILABLE";
       }
-    }
-    // ----------------------------------------------------------------------------------
-    */
-
-    // Default Location: Rashtriya Raksha University (RRU), Lavad, Dahegam, Gandhinagar, Gujarat
-    const RRU_DEFAULT_LAT = 23.154455;
-    const RRU_DEFAULT_LON = 72.885000;
-
-    if (lat === 0 && lon === 0) {
-      lat = RRU_DEFAULT_LAT;
-      lon = RRU_DEFAULT_LON;
-      locSource = "RRU-LAVAD";
     }
 
     const reading: TelemetryReading = {
-      id: "tlm-" + Date.now(),
-      timestamp: new Date().toISOString(),
-      unit_id: String(data.unit_id || "UNIT-01"),
-      dist: parseFloat(data.dist ?? 0),
-      temp: parseFloat(data.temp ?? 0),
-      hum: parseFloat(data.hum ?? 0),
-      gas: 0,
-      lat: lat,
-      lon: lon,
-      alert: Boolean(data.alert === true || data.alert === "true" || data.alert === 1 || data.alert === "1"),
-      motion: Boolean(data.motion === true || data.motion === "true" || data.motion === 1 || data.motion === "1"),
-      battery_mv: data.battery_mv ? parseInt(data.battery_mv) : 3930,
-      signal_rssi: data.signal_rssi ? parseInt(data.signal_rssi) : 22,
-      loc_source: data.source ? String(data.source) : "CELL_TOWER",
+      id: "tlm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      timestamp:
+        typeof data.timestamp === "string" && !Number.isNaN(Date.parse(data.timestamp))
+          ? data.timestamp
+          : new Date().toISOString(),
+      unit_id: String(data.unit_id || "CARGOGUARD-01"),
+      dist: parseOptionalNumber(data.dist),
+      temp: parseOptionalNumber(data.temp),
+      hum: parseOptionalNumber(data.hum),
+      gas: parseOptionalNumber(data.gas),
+      lat: lat !== null && lat !== 0 ? lat : null,
+      lon: lon !== null && lon !== 0 ? lon : null,
+      alert: Boolean(
+        data.alert === true ||
+          data.alert === "true" ||
+          data.alert === 1 ||
+          data.alert === "1"
+      ),
+      motion: Boolean(
+        data.motion === true ||
+          data.motion === "true" ||
+          data.motion === 1 ||
+          data.motion === "1"
+      ),
+      // Only record optional hardware telemetry if actually sent by the device
+      battery_mv: parseOptionalNumber(data.battery_mv),
+      signal_rssi: parseOptionalNumber(data.signal_rssi),
+      speed_kmh: parseOptionalNumber(data.speed_kmh),
+      heading_deg: parseOptionalNumber(data.heading_deg),
+      door_open:
+        typeof data.door_open === "boolean" ? data.door_open : null,
+      loc_source: locSource,
     };
 
     store.push(reading);
-    if (store.length > 200) {
+    if (store.length > 500) {
       store.shift();
     }
+
+    const settings = getAlertSettings();
 
     return NextResponse.json({
       status: "success",
       timestamp: reading.timestamp,
+      id: reading.id,
+      alert_phone: settings.alertPhone,
     });
   } catch (error: any) {
     return NextResponse.json(
@@ -118,26 +118,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  // Default standby record centered on vehicle location at Rashtriya Raksha University, Lavad, Dahegam
-  const defaultStandby: TelemetryReading = {
-    id: "tlm-standby-rru",
-    timestamp: new Date().toISOString(),
-    unit_id: "VEHICLE-01",
-    dist: 0,
-    temp: 27.0,
-    hum: 52.0,
-    gas: 0,
-    lat: 23.154455,
-    lon: 72.885000,
-    alert: false,
-    motion: false,
-    battery_mv: 3930,
-    signal_rssi: 22,
-    loc_source: "CELL_TOWER",
-  };
-
   const hasRealData = store.length > 0;
-  const latest = hasRealData ? store[store.length - 1] : defaultStandby;
+  const latest = hasRealData ? store[store.length - 1] : null;
 
   let isOnline = false;
   if (hasRealData && latest && latest.timestamp) {
@@ -147,8 +129,14 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     is_online: isOnline,
+    has_live_data: hasRealData,
     total_count: store.length,
-    latest: latest,
-    readings: hasRealData ? store.slice(-30) : [defaultStandby],
+    latest,
+    readings: store.slice(-200),
   });
+}
+
+export async function DELETE() {
+  store.length = 0;
+  return NextResponse.json({ status: "cleared" });
 }

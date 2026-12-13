@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CargoGuard | Military-Grade Cargo & Tactical Vehicle Tracking System",
-  description: "24/7 Military-grade remote cargo vehicle tracking, perimeter tamper surveillance, and telemetry monitoring.",
+  title: "CargoGuard | Enterprise Fleet & Cargo Security",
+  description:
+    "Commercial fleet tracking, cargo security telemetry, and geospatial telemetry workspace for CargoGuard.",
 };
 
 export default function RootLayout({
@@ -12,14 +14,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        />
-      </head>
-      <body>{children}</body>
+    <html lang="en">
+      <body className="bg-[#f7f7f4] text-[#26251e] antialiased">{children}</body>
     </html>
   );
 }
