@@ -15,8 +15,10 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     authenticated: Boolean(session),
     user: session ? { email: session.sub, role: session.role } : null,
-    localDevHint: !cfg.hasCustomPassword
-      ? { email: cfg.email, password: cfg.password }
-      : null,
+    // Only ever expose the dev hint outside production.
+    localDevHint:
+      process.env.NODE_ENV !== "production" && !cfg.hasCustomPassword
+        ? { email: cfg.email, password: cfg.password }
+        : null,
   });
 }
