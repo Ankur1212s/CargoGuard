@@ -37,3 +37,7 @@ Thumbs.db
 
 # Scratch & Test
 test_payload.json
+
+# Environment files (keep only the *.example templates)
+.env.*
+!.env*.example

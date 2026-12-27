@@ -47,7 +47,7 @@ flowchart TD
 - **Cargo Tamper & Intrusion Defense**: High-sensitivity Proximity sensor surveillance on GPIO32 detects unauthorized container access and instantly dispatches emergency GSM SMS alerts with live Google Maps coordinates.
 - **Thermal & Moisture Diagnostics**: Ambient climate logging (DHT11) to safeguard sensitive cargo, sensitive electronics, or temperature-critical medical supplies.
 - **Satellite Reconnaissance Map**: Interactive Leaflet HUD utilizing Esri World Imagery, featuring 100m immediate security rings, 300m outer surveillance zones, and rapid vehicle centering.
-- **Zero-Latency In-Memory Ingestion**: Sub-20ms serverless telemetry buffer on Vercel with automatic offline detection and standby coordinates.
+- **Low-Latency In-Memory Ingestion**: Serverless telemetry buffer on Vercel with automatic offline detection and standby coordinates.
 - **1-Click Mission Audit Export**: Instant browser generation and download of complete chronological telemetry logs in CSV format for after-action reporting.
 
 ---
@@ -152,3 +152,17 @@ Developed under the **AIC Project Initiative** at **Rashtriya Raksha University 
 - **Lead Engineer & Developer:** Ankur
 - **Project Domain:** Autonomous Defense Logistics, IoT Cargo Security & Embedded Cellular Telemetry
 - **License:** MIT Open Source License
+
+---
+
+## 🔐 Security & Configuration
+
+The dashboard login is configured **only through environment variables**. Set them in Vercel (Project → Settings → Environment Variables) or in `.env.local` for local development (see `.env.local.example`).
+
+| Variable | Purpose |
+| :--- | :--- |
+| `CARGOGUARD_AUTH_EMAIL` | Operator login email |
+| `CARGOGUARD_AUTH_PASSWORD` | Operator password (use a long, random value) |
+| `CARGOGUARD_AUTH_SECRET` | Random 32+ byte secret used to sign session cookies |
+
+In production, if the password or secret is missing, **login is disabled** rather than falling back to a built-in default. Development defaults are used only when `NODE_ENV` is not `production`.

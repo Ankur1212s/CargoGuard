@@ -8,11 +8,17 @@ export interface SessionPayload {
 }
 
 export function getAuthConfig() {
+  const isProd = process.env.NODE_ENV === "production";
   const email = (process.env.CARGOGUARD_AUTH_EMAIL || "operator@cargoguard.local").trim().toLowerCase();
   const hasCustomPassword = Boolean(process.env.CARGOGUARD_AUTH_PASSWORD);
-  const password = process.env.CARGOGUARD_AUTH_PASSWORD || "cargoguard-dev";
-  const secret = process.env.CARGOGUARD_AUTH_SECRET || "cargoguard-local-dev-hmac-secret-2026";
-  return { email, password, secret, hasCustomPassword };
+  // Production never falls back to built-in credentials: if the env vars are
+  // missing, login is disabled instead of using a publicly known password/secret.
+  const password = process.env.CARGOGUARD_AUTH_PASSWORD || (isProd ? "" : "cargoguard-dev");
+  const secret =
+    process.env.CARGOGUARD_AUTH_SECRET ||
+    (isProd ? "" : "cargoguard-dev-only-session-secret-not-for-production");
+  const isConfigured = Boolean(password) && Boolean(secret);
+  return { email, password, secret, hasCustomPassword, isConfigured };
 }
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -62,6 +68,7 @@ async function signHmac(message: string, secret: string): Promise<string> {
 
 export async function verifyCredentials(emailInput: string, passwordInput: string): Promise<boolean> {
   const cfg = getAuthConfig();
+  if (!cfg.isConfigured) return false;
   const normalizedEmail = emailInput.trim().toLowerCase();
   const [aEmail, bEmail, aPass, bPass] = await Promise.all([
     sha256(normalizedEmail),
@@ -74,6 +81,7 @@ export async function verifyCredentials(emailInput: string, passwordInput: strin
 
 export async function createSessionToken(email: string): Promise<string> {
   const cfg = getAuthConfig();
+  if (!cfg.isConfigured) throw new Error("Authentication is not configured");
   const payload: SessionPayload = {
     sub: email.trim().toLowerCase(),
     role: "Fleet Operator",
@@ -93,6 +101,7 @@ export async function verifySessionToken(token?: string | null): Promise<Session
 
   try {
     const cfg = getAuthConfig();
+    if (!cfg.isConfigured) return null;
     const expectedSigB64 = await signHmac(payloadB64, cfg.secret);
     const sigOk = constantTimeEqual(
       new TextEncoder().encode(sigB64),
